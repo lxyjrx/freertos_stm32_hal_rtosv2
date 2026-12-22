@@ -59,6 +59,7 @@ uint16_t motor_conststage_last_step(void);
 void motor_set_currentdelsteps(uint8_t type, uint16_t steps);
 uint16_t motor_get_currentdelsteps(uint8_t type);
 void motor_delstep_inc(uint8_t type);
+void motor_config(struct stepmotor *pmotor);
 
 
 #endif

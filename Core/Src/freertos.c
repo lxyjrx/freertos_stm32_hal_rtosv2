@@ -29,6 +29,7 @@
 #include "usart.h"
 #include "tim.h"
 #include "motor.h"
+#include "adc.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -166,6 +167,10 @@ void MX_FREERTOS_Init(void) {
   sem_handle_uart1 = osSemaphoreNew(1, 0, NULL);
 
   sb = xStreamBufferCreate(STREAM_BUFFER_LEN, 1);
+  if(sb != NULL)
+  {
+       
+  }
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* Create the timer(s) */
@@ -217,7 +222,7 @@ void StartDefaultTask(void *argument)
     uint8_t flag = 0;
     
     osTimerStart(myTimer01Handle, pdMS_TO_TICKS(5000)); //start softimer
-    ///HAL_TIM_Base_Start_IT(&htim3);
+    HAL_TIM_Base_Start(&htim3);
 
     /* Infinite loop */
     for(;;)
@@ -250,6 +255,8 @@ void Callback01(void *argument)
 /* USER CODE END Header_StartDefaultTask */
 #define FLAG_START_ADC   0x01
 #define FLAG_STOP_ADC    0x02
+#define ADC_WORKDONE     0x04
+
 
 #define FLAG_START_MOTOR   0x01
 #define FLAG_STOP_MOTOR    0x02
@@ -258,22 +265,22 @@ void parse_uartcmd(void *buf)
 {
     uint8_t *cmd = (uint8_t *)buf;
     
-    if(!strncmp(cmd, "startadc", strlen("startadc")))
+    if(!strncmp((const char *)cmd, "startadc", strlen("startadc")))
     {
         printf("44444444444444444\n");
         
         osThreadFlagsSet(adc_task_handle, (uint32_t)FLAG_START_ADC);
     }
-    else if(!strncmp(cmd, "endadc", strlen("endadc")))
+    else if(!strncmp((const char *)cmd, "endadc", strlen("endadc")))
     {
         
         osThreadFlagsSet(adc_task_handle, (uint32_t)FLAG_STOP_ADC);
     }
-    else if(!strncmp(cmd, "startmotor", strlen("startmotor")))
+    else if(!strncmp((const char *)cmd, "startmotor", strlen("startmotor")))
     {
         osThreadFlagsSet(motor_task_handle, (uint32_t)FLAG_START_MOTOR);
     }
-    else if(!strncmp(cmd, "endmotor", strlen("endmotor")))
+    else if(!strncmp((const char *)cmd, "endmotor", strlen("endmotor")))
     {
         osThreadFlagsSet(motor_task_handle, (uint32_t)FLAG_STOP_MOTOR);
     }
@@ -299,23 +306,49 @@ void cmdparse_task(void *argument)
   /* USER CODE END StartDefaultTask */
 }
 
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
+{
+    if(hadc->Instance == ADC1)
+    {
+        HAL_ADC_Stop_DMA(&hadc1);
+
+        /* 通知任务传输已完成。 */
+        osThreadFlagsSet(adc_task_handle, (uint32_t)ADC_WORKDONE);
+    }
+}
+
 void adc_task(void *argument)
 {
   /* USER CODE BEGIN StartDefaultTask */
     uint32_t flags;
+    uint16_t sensor_temp;
     
     /* Infinite loop */
     for(;;)
     {        
-        flags = osThreadFlagsWait(FLAG_START_ADC|FLAG_STOP_ADC, osFlagsWaitAny, osWaitForever);
-        printf("555555555555555\n");
-        if (flags & FLAG_START_ADC) {
-            printf("收到ADC启动命令\n");
-            
-        }
-        if (flags & FLAG_STOP_ADC)
+        flags = osThreadFlagsWait(FLAG_START_ADC|FLAG_STOP_ADC|ADC_WORKDONE, osFlagsWaitAny, 1000);
+        //printf("555555555555555\n");
+        if(flags == osFlagsErrorTimeout)
         {
-            printf("收到ADC暂停命令\n");
+            printf("adc flag wait timeout\n");            
+        }
+        else
+        {
+            if (flags & FLAG_START_ADC) 
+            {
+                printf("收到ADC启动命令\n");
+                HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_convert_data, 10);
+            }
+            else if (flags & FLAG_STOP_ADC)
+            {
+                printf("收到ADC暂停命令\n");
+                HAL_ADC_Stop_DMA(&hadc1);
+            }
+            else if (flags & ADC_WORKDONE)
+            {
+                sensor_temp = read_sensor_temperature();
+                printf("sensor temp: %hu\n", sensor_temp);
+            }
         }
     }
     

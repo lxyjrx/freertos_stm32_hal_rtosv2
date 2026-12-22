@@ -33,7 +33,6 @@ extern "C" {
 /* USER CODE END Includes */
 
 extern TIM_HandleTypeDef htim3;
-extern DMA_HandleTypeDef hdma_tim3_ch1_trig;
 
 /* USER CODE BEGIN Private defines */
 enum timer_channel{

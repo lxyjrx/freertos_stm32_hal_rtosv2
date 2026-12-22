@@ -96,7 +96,7 @@ void MX_TIM3_Init(void)
   {
     Error_Handler();
   }
-  __HAL_TIM_ENABLE_OCxPRELOAD(&htim3, TIM_CHANNEL_1);
+  __HAL_TIM_DISABLE_OCxPRELOAD(&htim3, TIM_CHANNEL_1);
   /* USER CODE BEGIN TIM3_Init 2 */
 
   /* USER CODE END TIM3_Init 2 */
@@ -145,6 +145,7 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
 }
 void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle)
 {
+
   GPIO_InitTypeDef GPIO_InitStruct = {0};
   if(timHandle->Instance==TIM3)
   {
@@ -254,7 +255,8 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
                 motor_delstep_inc(FB_MOTOR);
                 curdelsteps = motor_get_currentdelsteps(FB_MOTOR) + motor_get_accelsteps(FB_MOTOR);
                 __HAL_TIM_SET_AUTORELOAD(&htim3, (accel_table[curdelsteps]<<1)-1);
-            }
+            }
+
 
             /* motor状态机切换 */
             if(motor_get_currentsteps(FB_MOTOR) == (motor_get_accelsteps(FB_MOTOR)-1))

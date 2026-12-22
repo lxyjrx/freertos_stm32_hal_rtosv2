@@ -137,7 +137,6 @@ void HAL_ResumeTick(void)
   __HAL_TIM_ENABLE_IT(&htim2, TIM_IT_UPDATE);
 }
 
-
 /**
   * @brief This function handles TIM2 global interrupt.
   */
