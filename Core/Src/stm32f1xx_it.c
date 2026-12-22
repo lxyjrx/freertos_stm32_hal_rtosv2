@@ -56,13 +56,7 @@
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
-extern DMA_HandleTypeDef hdma_adc1;
-extern DMA_HandleTypeDef hdma_tim3_ch1_trig;
-extern TIM_HandleTypeDef htim3;
-extern DMA_HandleTypeDef hdma_usart1_tx;
-extern DMA_HandleTypeDef hdma_usart1_rx;
-extern UART_HandleTypeDef huart1;
-extern TIM_HandleTypeDef htim2;
+
 
 /* USER CODE BEGIN EV */
 
@@ -158,8 +152,6 @@ void DebugMon_Handler(void)
 
   /* USER CODE END DebugMonitor_IRQn 1 */
 }
-
-
 
 /* USER CODE BEGIN 1 */
 

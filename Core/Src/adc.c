@@ -25,12 +25,12 @@
 #define CHANNEL_NUM 4  //转换通道数量
 #define SAMPLE_NUM 10  //每个通道的转换次数
 
+uint16_t adc_convert_data[10];
+
 /* USER CODE END 0 */
 
 ADC_HandleTypeDef hadc1;
 DMA_HandleTypeDef hdma_adc1;
-
-uint16_t adc_convert_data[10];
 
 /* ADC1 init function */
 void MX_ADC1_Init(void)
