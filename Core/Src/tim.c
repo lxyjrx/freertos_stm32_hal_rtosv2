@@ -96,7 +96,7 @@ void MX_TIM3_Init(void)
   {
     Error_Handler();
   }
-  __HAL_TIM_DISABLE_OCxPRELOAD(&htim3, TIM_CHANNEL_1);
+  
   /* USER CODE BEGIN TIM3_Init 2 */
 
   /* USER CODE END TIM3_Init 2 */
@@ -218,7 +218,7 @@ void TIM3_IRQHandler(void)
   */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
-    uint32_t cursteps;
+    int32_t cursteps;
     uint16_t curdelsteps;
     
     /* USER CODE BEGIN Callback 0 */
@@ -236,32 +236,32 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
         {
             motor_step_inc(FB_MOTOR);
             cursteps = motor_get_currentsteps(FB_MOTOR);
-            if((motor_get_state(FB_MOTOR) == MOTOR_ACCEL)
+            if((motor_get_state(FB_MOTOR) == MOTOR_ACCEL)   //加速
                 && (motor_get_currentsteps(FB_MOTOR) < motor_get_accelsteps(FB_MOTOR)))
             {
+                if(cursteps >= 0){
                 __HAL_TIM_SET_AUTORELOAD(&htim3, (accel_table[cursteps]<<1)-1);
+                }
             }
-            else if((motor_get_state(FB_MOTOR) == MOTOR_CONST)
+            else if((motor_get_state(FB_MOTOR) == MOTOR_CONST)  //匀速
                 && (motor_get_currentsteps(FB_MOTOR) == motor_conststage_last_step()))
-            {
+            {                
                 cursteps = motor_get_accelsteps(FB_MOTOR);
-                //__HAL_DMA_ENABLE(&hdma_tim3_ch1_trig);                
-                //__HAL_TIM_ENABLE_DMA(&htim3, TIM_DMA_CC1);
                 __HAL_TIM_SET_AUTORELOAD(&htim3, (accel_table[cursteps]<<1)-1);
             }
-            else if((motor_get_state(FB_MOTOR) == MOTOR_DECEL)
+            else if((motor_get_state(FB_MOTOR) == MOTOR_DECEL)  //减速
                 && (motor_get_currentdelsteps(FB_MOTOR) < motor_get_decelsteps(FB_MOTOR)))
-            {
-                motor_delstep_inc(FB_MOTOR);
+            {                
+                motor_delstep_inc(FB_MOTOR);                
                 curdelsteps = motor_get_currentdelsteps(FB_MOTOR) + motor_get_accelsteps(FB_MOTOR);
                 __HAL_TIM_SET_AUTORELOAD(&htim3, (accel_table[curdelsteps]<<1)-1);
             }
 
-
             /* motor状态机切换 */
             if(motor_get_currentsteps(FB_MOTOR) == (motor_get_accelsteps(FB_MOTOR)-1))
             {
-                __HAL_TIM_DISABLE_DMA(&htim3, TIM_DMA_CC1);
+                /* 暂时关闭dma请求 */
+                __HAL_TIM_DISABLE_DMA(&htim3, TIM_DMA_CC1);     
                 //__HAL_DMA_DISABLE(&hdma_tim3_ch1_trig);
             }
             else if(motor_get_currentsteps(FB_MOTOR) == motor_get_accelsteps(FB_MOTOR))
@@ -270,6 +270,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
             }
             else if(motor_get_currentsteps(FB_MOTOR) == (motor_conststage_last_step()-1))
             {
+                /* 重新打开dma请求 */
                 __HAL_TIM_ENABLE_DMA(&htim3, TIM_DMA_CC1);
             }
             else if(motor_get_currentsteps(FB_MOTOR) == motor_conststage_last_step())

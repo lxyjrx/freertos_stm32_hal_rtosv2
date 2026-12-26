@@ -2,8 +2,9 @@
 #define MOTOR_H
 
 #define MOTOR_ACCEL_TABLE_SIZE  20
-
 extern uint16_t accel_table[MOTOR_ACCEL_TABLE_SIZE];
+#define MOTOR_PERIOD_TABLE_SIZE  20
+extern uint16_t period_table[MOTOR_PERIOD_TABLE_SIZE];
 
 enum motor_type
 {

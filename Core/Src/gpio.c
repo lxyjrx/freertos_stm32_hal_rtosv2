@@ -19,7 +19,6 @@
 /* USER CODE END Header */
 
 /* Includes ------------------------------------------------------------------*/
-#include "gpio.h"
 
 /* USER CODE BEGIN 0 */
 #include "main.h"

@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdint.h>
 
@@ -24,8 +23,17 @@ uint16_t accel_table[MOTOR_ACCEL_TABLE_SIZE] =
 {
     5000, 4500, 4000, 3500, 3000, 
     2500, 2000, 1500, 1000, 500,
-    600, 1000, 1500, 2000, 2500, 
+    500, 1000, 1500, 2000, 2500, 
     3000, 3500, 4000, 4500, 5000
+};
+
+#define MOTOR_PERIOD_TABLE_SIZE  20
+uint16_t period_table[MOTOR_PERIOD_TABLE_SIZE] = 
+{
+    5000<<1, 4500<<1, 4000<<1, 3500<<1, 3000<<1, 
+    2500<<1, 2000<<1, 1500<<1, 1000<<1, 500<<1,
+    500<<1, 1000<<1, 1500<<1, 2000<<1, 2500<<1, 
+    3000<<1, 3500<<1, 4000<<1, 4500<<1, 5000<<1
 };
 
 enum pwm_mode{
@@ -70,7 +78,7 @@ static void fbmotor_config(void)
     fbmotor->pwmmode = SINGLE_PWMMODE;
     fbmotor->pwm_config.duty = 5000;            //CCR
     fbmotor->pwm_config.period = (((fbmotor->pwm_config.duty)<<1)-1); //ARR
-    fbmotor->motor_config.cursteps = -1;    
+    fbmotor->motor_config.cursteps = -2;    
     fbmotor->motor_config.curdelsteps = 0;
     fbmotor->motor_config.accelsteps = 10;
     fbmotor->motor_config.decelsteps = 10;

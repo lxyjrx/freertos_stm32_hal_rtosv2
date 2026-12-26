@@ -408,11 +408,14 @@ void motor_task(void *argument)
             printf("收到MOTOR启动命令\n");
             motor_config(&fb_motor);
             motor_set_state(FB_MOTOR, MOTOR_ACCEL);
-            
+
+            /* 使能更新中断 */
             __HAL_TIM_ENABLE_IT(&htim3, TIM_IT_UPDATE);
-            __HAL_TIM_CLEAR_FLAG(&htim3, TIM_FLAG_UPDATE);  
-            HAL_TIM_PWM_Start_DMA(&htim3, TIM_CHANNEL_1, (const uint32_t *)accel_table, MOTOR_ACCEL_TABLE_SIZE);            
-            
+            __HAL_TIM_CLEAR_FLAG(&htim3, TIM_FLAG_UPDATE);
+            __HAL_TIM_CLEAR_FLAG(&htim3, TIM_FLAG_CC1);
+
+            /* 启动 PWM 输出（开 DMA） */
+            HAL_TIM_PWM_Start_DMA(&htim3, TIM_CHANNEL_1, (const uint32_t *)accel_table, MOTOR_ACCEL_TABLE_SIZE);     
         }
         if (flags & FLAG_STOP_ADC)
         {
